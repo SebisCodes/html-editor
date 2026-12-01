@@ -16,8 +16,14 @@ your documents stay there unless you send them somewhere yourself.
   forms do not navigate. The code keeps them unchanged, so the exported page works as
   before.
 - Preview at full width, tablet (768 px) or phone (390 px) width.
-- Problems with their line: unclosed or misnested elements, unknown elements, `<img>`
-  without `alt`, missing files, ids used twice, a missing `<!DOCTYPE html>`.
+- Problems with their line and column, the exact place underlined in the code: unclosed or
+  misnested elements, a tag not ended before the next `<`, an attribute quote never closed,
+  attributes given twice, unknown elements, `<img>` without `alt`, missing files, ids used
+  twice, a missing `<!DOCTYPE html>`. CSS in `<style>` and `style=""` is checked as well (a
+  `{` never closed, a missing `:` or `;`, a declaration without value, an unknown property or
+  a value the browser does not accept), and JavaScript in `<script>` and `on…=""` is read by the
+  parser acorn, which marks where it stops and names the cause (a bracket or string never
+  closed, an unexpected token).
 - **Tidy**: block elements start lines of their own and every line is indented by its depth;
   text and inline elements stay on the line of their block, so the page looks the same.
 - Document settings that edit the head: title, language, description and author, charset and

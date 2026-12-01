@@ -4,11 +4,11 @@
  * snippet uses the document's first picture when it has one.
  */
 
-import { escapeHtml } from './html-tokens.js?v=3';
+import { escapeHtml } from './html-tokens.js?v=4';
 import { isPicture } from './assets.js?v=7';
 import { state, ui, getElement, getElements } from './state.js?v=2';
-import { addSnippet, addTagAroundSelection } from './code-insert.js?v=10';
-import { renderFilesTab } from './files-tab.js?v=10';
+import { addSnippet, addTagAroundSelection } from './code-insert.js?v=11';
+import { renderFilesTab } from './files-tab.js?v=11';
 
 /** The snippets by key: [text, block, head]; "|" marks the cursor, "§" the selected text. */
 const SNIPPETS = {

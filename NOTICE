@@ -5,6 +5,12 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 This product bundles the following third-party parts:
 
+acorn 8.19.0 (ES module build dist/acorn.mjs, saved as acorn.js)
+  Copyright: the acorn contributors (Marijn Haverbeke and others)
+  License: MIT (src/vendor/acorn/LICENSE)
+  Source: https://github.com/acornjs/acorn
+  Paths: src/vendor/acorn/acorn.js (loaded only to check the JavaScript of a page)
+
 Icons drawn after Lucide icons: undo-2, redo-2, sun, chevron-down
   Copyright: Lucide Contributors; the parts Lucide takes from Feather: Cole Bemis
   License: ISC (Lucide) and MIT (Feather); both texts are at the end of this file

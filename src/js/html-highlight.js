@@ -10,7 +10,7 @@
  *      title as text.
  */
 
-import { parseTokens, escapeHtml, getAttributeValue, highlightEntities } from './html-tokens.js?v=3';
+import { parseTokens, escapeHtml, getAttributeValue, highlightEntities } from './html-tokens.js?v=4';
 
 const JS_WORDS = 'async await break case catch class const continue debugger default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while with yield';
 /** Comments, strings, numbers and key words of JavaScript. */

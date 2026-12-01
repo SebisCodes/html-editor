@@ -4,7 +4,7 @@
  * function returns the changed code; the caller sets it.
  */
 
-import { escapeText, escapeAttribute, findAttribute, getAttributeValue } from './html-tokens.js?v=3';
+import { escapeText, escapeAttribute, findAttribute, getAttributeValue } from './html-tokens.js?v=4';
 import { state } from './state.js?v=2';
 
 /**

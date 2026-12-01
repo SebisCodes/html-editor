@@ -4,8 +4,8 @@
  */
 
 import { state, ui } from './state.js?v=2';
-import { addHistoryStep } from './history.js?v=10';
-import { showCodeElement } from './preview.js?v=10';
+import { addHistoryStep } from './history.js?v=11';
+import { showCodeElement } from './preview.js?v=11';
 
 /** Where the cursor goes in a snippet. */
 const CURSOR_MARK = '|';

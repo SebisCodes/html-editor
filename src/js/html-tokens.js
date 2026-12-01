@@ -58,6 +58,7 @@ let entityDecoder = null;
  * @property {boolean} [open] - true when the code never closes the token (">", "-->", a quote).
  * @property {boolean} [rc] - true for the raw content of textarea and title (entities count).
  * @property {boolean} [unclosedRaw] - true for a script, style, textarea … start tag without its end tag.
+ * @property {boolean} [quoteOpen] - true for a start tag whose attribute quote is never closed (set by html.js).
  */
 
 /**

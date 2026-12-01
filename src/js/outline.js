@@ -4,11 +4,11 @@
  * at it.
  */
 
-import { escapeHtml } from './html-tokens.js?v=3';
+import { escapeHtml } from './html-tokens.js?v=4';
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
-import { renderPreview, isPreviewScheduled } from './preview.js?v=10';
-import { showCodePosition } from './code-view.js?v=10';
-import { showPane } from './layout.js?v=10';
+import { renderPreview, isPreviewScheduled } from './preview.js?v=11';
+import { showCodePosition } from './code-view.js?v=11';
+import { showPane } from './layout.js?v=11';
 
 /**
  * Draws the outline of the headings, indented by their level below the highest one.

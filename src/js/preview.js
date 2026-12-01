@@ -3,7 +3,9 @@
  * src/preview.html with a policy that allows no script), drawn from the code.
  *
  * renderPreview() runs these steps:
- *   1. read the code (html.js) and list its problems with the files it misses;
+ *   1. read the code (html.js) and list its problems with the files it misses and the problems
+ *      of its CSS and JavaScript (embedded-check.js; the JavaScript once acorn is loaded, which
+ *      starts the first time a page has script and lists the problems again when it is there);
  *   2. put the page (preview-document.js; with a template syntax the view chosen,
  *      preview-views.js) into the frame, keeping the frame's scroll place, with the editor's own
  *      marks styled;
@@ -13,18 +15,20 @@
  * the edit ends.
  */
 
-import { parse } from './html.js?v=8';
+import { parse } from './html.js?v=9';
 import { state, ui, getElements } from './state.js?v=2';
-import { getMissingRefs } from './file-refs.js?v=7';
+import { getMissingRefs } from './file-refs.js?v=8';
 import { checkTemplateSections, convertTemplateTagsToBraces } from './template-tags.js?v=2';
-import { TEMPLATE_SYNTAX, createViewDocument } from './preview-views.js?v=4';
-import { renderTemplateControls } from './template-panel.js?v=7';
-import { connectPreviewDocument } from './preview-events.js?v=10';
-import { renderProblems } from './problems.js?v=10';
-import { renderCode } from './code-view.js?v=10';
-import { renderFilesTab } from './files-tab.js?v=10';
-import { renderOutline } from './outline.js?v=10';
-import { renderSettingsPanel } from './settings-panel.js?v=10';
+import { TEMPLATE_SYNTAX, createViewDocument } from './preview-views.js?v=5';
+import { renderTemplateControls } from './template-panel.js?v=8';
+import { connectPreviewDocument } from './preview-events.js?v=11';
+import { renderProblems } from './problems.js?v=11';
+import { renderCode } from './code-view.js?v=11';
+import { renderFilesTab } from './files-tab.js?v=11';
+import { renderOutline } from './outline.js?v=11';
+import { renderSettingsPanel } from './settings-panel.js?v=11';
+import { checkEmbeddedCode, hasEmbeddedJavaScript } from './embedded-check.js?v=1';
+import { getJavaScriptParser, loadJavaScriptParser } from './js-check.js?v=1';
 
 /** The frame's page, from the script's own place, so it also holds on the language pages (/de/ …). */
 export const PREVIEW_URL = new URL('../preview.html?v=1', import.meta.url).href;
@@ -100,7 +104,8 @@ export function renderPreview() {
     if (state.textEdit) { previewWaiting = true; return; }
     previewWaiting = false;
     state.parsed = parseCode(state.code);
-    state.problems = [...state.parsed.problems, ...getMissingFileProblems(), ...getTemplateProblems()].sort((a, b) => a.pos - b.pos);
+    state.problems = collectProblems();
+    startJavaScriptParserLoad();
     if (connectPreview()) {
         try { showPreviewDocument(); } catch (e) { console.error(e); }
     }
@@ -128,10 +133,45 @@ export function renderWaitingPreview() {
  * @returns {import('./html.js').ParsedHtml} the code as read.
  */
 function parseCode(code) {
-    try { return parse(convertTemplateTagsToBraces(code, TEMPLATE_SYNTAX), { isTemplate: Boolean(TEMPLATE_SYNTAX) }); } catch (e) {
+    try { return parse(getReadSource(code), { isTemplate: Boolean(TEMPLATE_SYNTAX) }); } catch (e) {
         console.error(e);
         return { toks: [], elements: [], problems: [{ pos: 0, kind: 'error', msg: 'The preview failed: ' + e.message }], outline: [], refs: [], texts: [], ids: new Map(), complete: false };
     }
+}
+
+/**
+ * Returns every problem of the code: the HTML's, the files it misses, its template placeholders'
+ * and those of its CSS and JavaScript, in code order.
+ * @returns {import('./html.js').HtmlProblem[]} the problems sorted by place.
+ */
+function collectProblems() {
+    const embedded = checkEmbeddedCode(state.parsed.toks, getReadSource(state.code), { acorn: getJavaScriptParser(), isTemplate: Boolean(TEMPLATE_SYNTAX) });
+    return [...state.parsed.problems, ...embedded, ...getMissingFileProblems(), ...getTemplateProblems()].sort((a, b) => a.pos - b.pos);
+}
+
+/**
+ * Returns the code as the preview reads it: with a template syntax every tag in safe brace form.
+ * @param {string} code - the code.
+ * @returns {string} the code read, as long as the code.
+ */
+function getReadSource(code) {
+    return TEMPLATE_SYNTAX ? convertTemplateTagsToBraces(code, TEMPLATE_SYNTAX) : code;
+}
+
+/**
+ * Loads acorn when the code holds JavaScript and acorn is not there yet; once it is loaded, the
+ * problems of the code read at that time are listed again with those of its JavaScript.
+ * @returns {void}
+ */
+function startJavaScriptParserLoad() {
+    if (getJavaScriptParser() || !hasEmbeddedJavaScript(state.parsed.toks, getReadSource(state.code))) return;
+    const parsed = state.parsed, code = state.code;
+    loadJavaScriptParser().then(acorn => {
+        if (!acorn || state.parsed !== parsed || state.code !== code) return;
+        state.problems = collectProblems();
+        renderProblems();
+        renderCode();
+    });
 }
 
 /**

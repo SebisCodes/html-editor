@@ -19,6 +19,21 @@ from playwright.sync_api import sync_playwright
 URL = os.environ.get('EDITOR_URL', 'http://127.0.0.1:8095/')
 HERE = os.path.dirname(os.path.abspath(__file__))
 failures = []
+# Broken code, the problems it must show as [rule, underlined text], and what is checked.
+EXACT_PLACE_SAMPLES = [
+    ('<!DOCTYPE html>\n<html>\n<body>\n<div>\n<p>Hello <b>world</p>\n</body>\n</html>\n',
+     [['never-closed', '<div>'], ['misnested', '</p>']], 'a start tag never closed and a misnesting at their tags'),
+    ('<!DOCTYPE html>\n<html>\n<body>\n<a href="x.html>Link</a>\n<img src=a.png alt="x" alt="y">\n</body>\n</html>\n',
+     [['quote-open', '"x.html']], 'a quote never closed, from the quote to the end of the tag'),
+    ('<p><a href="x"title="y">z</a> <img src="a.png" alt="1" alt="2"></p>\n<div\n<p>More</p>\n',
+     [['quote-after', '"title'], ['attribute-twice', 'alt="2"'], ['tag-unended', '<div']], 'text after a quote, an attribute twice, a tag not ended before the next <'),
+    ('<style>\np { colr: red; margin: ; }\nh1 { color: reed\n  font-size: 2em }\nh2 { color: blue;\n</style>\n<p style="color red; font-weight: bold">x</p>\n',
+     [['css-property-unknown', 'colr'], ['css-value-missing', 'margin'], ['css-value-invalid', 'reed'], ['css-semicolon-missing', 'font-size'], ['css-brace-open', '{'], ['css-colon-missing', 'color red']],
+     'CSS in <style> and style="": unknown property, no value, bad value, missing ;, open {, missing :'),
+    ('<script>\nif (a { b(); }\n</script>\n<script>\nlet s = "open;\n</script>\n<button onclick="alert(&quot;hi&quot;) + ;">Go</button>\n',
+     [['js-bracket-open', '('], ['js-string-open', '"open;'], ['js-unexpected', ';']],
+     'JavaScript in <script> and onclick="" (entities read): a ( never closed at the (, a string never closed'),
+]
 
 
 def check_that(cond, what):
@@ -174,6 +189,16 @@ with sync_playwright() as pw:
     check_that(page.locator('#code-error li').count() >= 6 and 'Line 7' in page.inner_text('#code-error'), 'problems are listed above the code with their line')
     page.locator('#code-error [data-prob]', has_text='without alt').click()
     check_that(page.evaluate('document.activeElement.id') == 'code' and get_text_at_cursor(page, 4) == '<img', 'clicking a problem goes to the code')
+
+    # --- Exact places: attributes, CSS and JavaScript ---
+    for code, expected, what in EXACT_PLACE_SAMPLES:
+        set_code(page, code)
+        page.wait_for_timeout(800)
+        found = get_state(page, 'S.problems.map(p => [p.rule, S.code.slice(p.pos, p.end)])')
+        check_that(all(list(pair) in found for pair in expected), f'{what}: {found}')
+    set_code(page, '<style>\np { color: red; }\n</style>\n<p style="margin: 0 auto !important; --x: 1">x</p>\n<script type="module">\nimport { a } from "./a.js";\nconst b = `${a}`;\n</script>\n<script type="application/ld+json">{"a": [1, 2]}</script>\n<button onclick="return confirm(&quot;Sure?&quot;)">Go</button>\n')
+    page.wait_for_timeout(600)
+    check_that(get_state(page, 'S.problems.length') == 0, 'valid CSS, a module, JSON and a handler with entities give no problem')
 
     # --- Code <-> preview ---
     set_code(page, read('../src/js/samples.js').split('code: `')[1].split('`,')[0])

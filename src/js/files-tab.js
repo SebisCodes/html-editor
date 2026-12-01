@@ -5,16 +5,16 @@
  * a figure, renamed (the references follow), replaced, downloaded or removed.
  */
 
-import { escapeHtml } from './html-tokens.js?v=3';
+import { escapeHtml } from './html-tokens.js?v=4';
 import { getDataUrlBytes, isPicture, getExtension } from './assets.js?v=7';
 import { saveFile } from './util.js?v=3';
 import { openConfirmation } from './dialogs.js?v=5';
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
-import { getMissingRefs, getFileUses } from './file-refs.js?v=7';
-import { addSnippet } from './code-insert.js?v=10';
-import { showCodePosition } from './code-view.js?v=10';
-import { showPane } from './layout.js?v=10';
-import { addFile, addFileReference, renameFile, removeFile } from './document-files.js?v=10';
+import { getMissingRefs, getFileUses } from './file-refs.js?v=8';
+import { addSnippet } from './code-insert.js?v=11';
+import { showCodePosition } from './code-view.js?v=11';
+import { showPane } from './layout.js?v=11';
+import { addFile, addFileReference, renameFile, removeFile } from './document-files.js?v=11';
 
 /** The files a document can keep, for the file picker. */
 const ACCEPTED_FILES = 'image/*,.css,.js,.mjs,.json,.txt,.csv,.xml,.pdf,.woff2,.woff,.ttf,.otf,.mp4,.webm,.mp3,.wav,.ogg,.m4a,.vtt,.ico';

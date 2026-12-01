@@ -1,14 +1,15 @@
 /**
- * The problems above the code: errors and notes with their line, the first 60 listed. A
- * problem leads to its place in the code; the list can be hidden. Its text can be selected to
- * copy it without leaving the place.
+ * The problems above the code: errors and notes with their line and column, the first 60
+ * listed. A click on a problem selects its range in the code; the list can be hidden. Its text
+ * can be selected to copy it without leaving the place.
  */
 
-import { escapeHtml } from './html-tokens.js?v=3';
+import { escapeHtml } from './html-tokens.js?v=4';
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
-import { getLineIndex, showCodePosition } from './code-view.js?v=10';
-import { showCodeElement } from './preview.js?v=10';
-import { showPane } from './layout.js?v=10';
+import { showCodePosition } from './code-view.js?v=11';
+import { formatProblemPlace, getProblemRange } from './problem-marks.js?v=1';
+import { showCodeElement } from './preview.js?v=11';
+import { showPane } from './layout.js?v=11';
 
 /** The most problems listed. */
 const MAX_LISTED = 60;
@@ -39,7 +40,7 @@ export function renderProblems() {
  */
 function formatProblem(problem, index) {
     const isError = problem.kind === 'error';
-    return `<li class="${isError ? 'err' : 'warn'}"><div class="pr-row" role="button" tabindex="0" data-prob="${index}"><span class="kind">${isError ? '✕' : '!'}</span><span class="line-number">Line ${getLineIndex(problem.pos) + 1}</span><span>${escapeHtml(problem.msg)}</span></div></li>`;
+    return `<li class="${isError ? 'err' : 'warn'}"><div class="pr-row" role="button" tabindex="0" data-prob="${index}"><span class="kind">${isError ? '✕' : '!'}</span><span class="line-number">${formatProblemPlace(state.code, problem.pos)}</span><span>${escapeHtml(problem.msg)}</span></div></li>`;
 }
 
 /**
@@ -54,8 +55,8 @@ export function startProblems() {
 }
 
 /**
- * Hides or shows the list, or leads to a problem's place in the code (a click handler); a
- * click that ends selecting a problem's text does nothing.
+ * Hides or shows the list, or selects a problem's range in the code (a click handler); a click
+ * that ends selecting a problem's text does nothing.
  * @param {MouseEvent} event - the click.
  * @returns {void}
  */
@@ -66,6 +67,7 @@ function handleProblemClick(event) {
     if (!row) return;
     const problem = state.problems[+row.dataset.prob];
     if (NARROW_SCREEN.matches) showPane('code');
-    showCodePosition(problem.pos);
+    const range = getProblemRange(state.code, problem.pos, problem.end);
+    showCodePosition(range.start, true, range.end);
     showCodeElement();
 }

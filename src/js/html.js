@@ -21,7 +21,7 @@
  * reading of the format.
  */
 
-import { VOID, parseTokens, findAttribute, getAttributeValue, getDecodedText } from './html-tokens.js?v=3';
+import { VOID, parseTokens, findAttribute, getAttributeValue, getDecodedText } from './html-tokens.js?v=4';
 import { hasTemplatePlaceholder } from './template-tags.js?v=2';
 
 /** Element names a browser knows. */
@@ -57,6 +57,9 @@ const OUTSIDE_REF = /^([a-z][a-z0-9+.-]*:|\/\/|\/|#|\?)/i;
 /** The start of a DOCTYPE in any case. */
 const DOCTYPE_START = /^<!doctype/i;
 const DOCTYPE_START_LENGTH = '<!doctype'.length;
+const COMMENT_START_LENGTH = '<!--'.length;
+/** The characters right after a closing quote up to the next space, ">", "/", "=" or quote: empty when the quote ends the attribute (read with lastIndex). */
+const QUOTE_FOLLOWER = /[^\s/>="']*/y;
 /** url(…) and @import "…" in CSS. */
 const CSS_REF = /url\(\s*(["']?)([^"')\s]*)\1\s*\)|@import\s+(["'])([^"']+)\3/g;
 
@@ -77,8 +80,10 @@ const CSS_REF = /url\(\s*(["']?)([^"')\s]*)\1\s*\)|@import\s+(["'])([^"']+)\3/g;
 /**
  * A problem found in the code.
  * @typedef {object} HtmlProblem
- * @property {number} pos - its place in the code.
+ * @property {number} pos - where its range starts in the code.
+ * @property {number} [end] - where its range ends; without it the token at pos is meant.
  * @property {string} kind - "error" or "warn".
+ * @property {string} rule - what is wrong, a stable name ("never-closed", "stray-end" …).
  * @property {string} msg - the message.
  */
 
@@ -181,13 +186,11 @@ function createTreeBuilder(source) {
 /**
  * Adds a problem.
  * @param {TreeBuilder} builder - the tree state.
- * @param {number} place - where the problem is.
- * @param {string} kind - "error" or "warn".
- * @param {string} message - the message.
+ * @param {HtmlProblem} problem - the problem with its range, kind, rule and message.
  * @returns {void}
  */
-function addProblem(builder, place, kind, message) {
-    builder.problems.push({ pos: place, kind, msg: message });
+function addProblem(builder, problem) {
+    builder.problems.push(problem);
 }
 
 /**
@@ -241,7 +244,7 @@ function readTreeToken(builder, token, tokenIndex) {
     if (token.t === 'start') { readStartToken(builder, token, tokenIndex); return; }
     if (token.t === 'end') { readEndToken(builder, token, tokenIndex); return; }
     if (token.t === 'doctype' && DOCTYPE_START.test(builder.source.slice(token.a, token.a + DOCTYPE_START_LENGTH))) builder.doctype = true;
-    if (token.t === 'comment' && token.open) addProblem(builder, token.a, 'error', 'The comment <!-- is never closed - add -->');
+    if (token.t === 'comment' && token.open) addProblem(builder, { pos: token.a, end: token.a + COMMENT_START_LENGTH, kind: 'error', rule: 'comment-open', msg: 'The comment <!-- is never closed - add -->' });
     if (token.t === 'text') builder.texts.push({ a: token.a, b: token.b });
     builder.depthAt[tokenIndex] = getDepth(builder);
 }
@@ -255,7 +258,8 @@ function readTreeToken(builder, token, tokenIndex) {
  */
 function readStartToken(builder, token, tokenIndex) {
     const name = token.name;
-    if (token.open) addProblem(builder, token.a, 'error', `The tag <${name} is never closed with >`);
+    if (token.open && !hasQuoteToEnd(builder, token)) addProblem(builder, { pos: token.a, end: token.nameEnd, kind: 'error', rule: 'tag-open', msg: `The tag <${name} is never closed with >` });
+    checkUnendedTag(builder, token);
     if (name === 'html') builder.hasHtml = true;
     if (name === 'body') builder.seenBody = true;
     if (!builder.foreign) {
@@ -313,12 +317,28 @@ function closeImpliedSibling(builder, implied, place) {
 function checkElementName(builder, token) {
     const name = token.name;
     if (KNOWN.has(name) || name.includes('-')) return;
-    if (OBSOLETE.has(name)) addProblem(builder, token.a, 'warn', `<${name}> is obsolete - use CSS or a current element instead`);
-    else addProblem(builder, token.a, 'warn', `Unknown element <${name}>`);
+    const range = { pos: token.a, end: token.nameEnd, kind: 'warn' };
+    if (OBSOLETE.has(name)) addProblem(builder, { ...range, rule: 'obsolete-element', msg: `<${name}> is obsolete - use CSS or a current element instead` });
+    else addProblem(builder, { ...range, rule: 'unknown-element', msg: `Unknown element <${name}>` });
 }
 
 /**
- * Reports attributes given twice, an id used twice and a picture without alt.
+ * Reports a tag that the next "<" interrupts: the browser reads that "<" and what follows as an
+ * attribute name, so the tag runs on to a later ">".
+ * @param {TreeBuilder} builder - the tree state.
+ * @param {import('./html-tokens.js').HtmlToken} token - the start tag.
+ * @returns {void}
+ */
+function checkUnendedTag(builder, token) {
+    const interrupting = token.attrs.find(attribute => attribute.name.startsWith('<'));
+    if (!interrupting) return;
+    const end = builder.source.slice(0, interrupting.a).trimEnd().length;
+    addProblem(builder, { pos: token.a, end, kind: 'error', rule: 'tag-unended', msg: `The tag <${token.name} is not ended with > before the next < - add >` });
+}
+
+/**
+ * Reports attributes given twice, quotes that do not end their value, an id used twice and a
+ * picture without alt.
  * @param {TreeBuilder} builder - the tree state.
  * @param {import('./html-tokens.js').HtmlToken} token - the start tag.
  * @returns {void}
@@ -327,15 +347,62 @@ function checkAttributes(builder, token) {
     const name = token.name;
     const seen = new Set();
     for (const attribute of token.attrs) {
-        if (seen.has(attribute.name)) addProblem(builder, attribute.a, 'warn', `The attribute ${attribute.name} is given twice in <${name}> - the browser uses the first one`);
+        if (seen.has(attribute.name)) addProblem(builder, { pos: attribute.a, end: attribute.b, kind: 'warn', rule: 'attribute-twice', msg: `The attribute ${attribute.name} is given twice in <${name}> - the browser uses the first one` });
         seen.add(attribute.name);
+        checkAttributeQuote(builder, token, attribute);
     }
     const id = getAttributeValue(token, 'id');
     if (id && !(builder.isTemplate && hasTemplatePlaceholder(id))) {
-        if (builder.ids.has(id)) addProblem(builder, findAttribute(token, 'id').a, 'error', `The id "${id}" is used twice`);
+        const idAttribute = findAttribute(token, 'id');
+        if (builder.ids.has(id)) addProblem(builder, { pos: idAttribute.a, end: idAttribute.b, kind: 'error', rule: 'id-twice', msg: `The id "${id}" is used twice` });
         else builder.ids.set(id, token.a);
     }
-    if (name === 'img' && !builder.foreign && !findAttribute(token, 'alt')) addProblem(builder, token.a, 'warn', '<img> without alt - describe the picture (alt="…"), or alt="" if it only decorates');
+    if (name === 'img' && !builder.foreign && !findAttribute(token, 'alt')) addProblem(builder, { pos: token.a, end: token.nameEnd, kind: 'warn', rule: 'img-alt', msg: '<img> without alt - describe the picture (alt="…"), or alt="" if it only decorates' });
+}
+
+/**
+ * Tells whether a start tag runs to the end of the code because a quote of its attributes is
+ * never closed.
+ * @param {TreeBuilder} builder - the tree state.
+ * @param {import('./html-tokens.js').HtmlToken} token - the start tag.
+ * @returns {boolean} true when an attribute's quoted value reaches the end of the code.
+ */
+function hasQuoteToEnd(builder, token) {
+    return token.attrs.some(attribute => attribute.q && attribute.vb === builder.source.length);
+}
+
+/**
+ * Reports the quote of a value that is never closed, from the quote to the first ">" or line
+ * break of the value, and marks the tag (quoteOpen): its value took the end of the tag.
+ * @param {TreeBuilder} builder - the tree state.
+ * @param {import('./html-tokens.js').HtmlToken} token - the start tag.
+ * @param {import('./html-tokens.js').HtmlAttribute} attribute - the attribute.
+ * @returns {void}
+ */
+function addOpenQuoteProblem(builder, token, attribute) {
+    const tagEnd = attribute.value.search(/[>\n]/);
+    token.quoteOpen = true;
+    addProblem(builder, { pos: attribute.va - 1, end: tagEnd >= 0 ? attribute.va + tagEnd : Math.min(attribute.vb, attribute.va + 1), kind: 'error', rule: 'quote-open', msg: `The quote of ${attribute.name}=${attribute.q}… is never closed - add ${attribute.q} after the value` });
+}
+
+/**
+ * Reports a quoted value that text follows right after its closing quote. When the value holds a
+ * ">" or a line break, its own quote is never closed: the value ran over the end of the tag up to
+ * a later quote; else a space or a quote is wrong after the closing quote. A quote that runs to the
+ * end of the code is never closed as well.
+ * @param {TreeBuilder} builder - the tree state.
+ * @param {import('./html-tokens.js').HtmlToken} token - the start tag.
+ * @param {import('./html-tokens.js').HtmlAttribute} attribute - the attribute.
+ * @returns {void}
+ */
+function checkAttributeQuote(builder, token, attribute) {
+    if (attribute.q && attribute.vb === builder.source.length) { addOpenQuoteProblem(builder, token, attribute); return; }
+    if (!attribute.q || attribute.vb >= token.b || attribute.b >= builder.source.length) return;
+    QUOTE_FOLLOWER.lastIndex = attribute.b;
+    const after = QUOTE_FOLLOWER.exec(builder.source)[0];
+    if (!after) return;
+    if (/[>\n]/.test(attribute.value)) addOpenQuoteProblem(builder, token, attribute);
+    else addProblem(builder, { pos: attribute.b - 1, end: attribute.b + Math.max(1, after.length), kind: 'warn', rule: 'quote-after', msg: `Text right after the closing quote of ${attribute.name} - add a space before the next attribute or remove a quote` });
 }
 
 /**
@@ -396,11 +463,11 @@ function openElement(builder, token, tokenIndex) {
     builder.elements.push(element);
     builder.depthAt[tokenIndex] = getDepth(builder);
     if (VOID.has(name) || (token.self && builder.foreign)) return;
-    if (token.self && !builder.foreign) addProblem(builder, token.a, 'warn', `<${name}/> - in HTML only void elements (like <br>) close themselves; add </${name}>`);
+    if (token.self && !builder.foreign) addProblem(builder, { pos: token.b - 2, end: token.b, kind: 'warn', rule: 'self-closing', msg: `<${name}/> - in HTML only void elements (like <br>) close themselves; add </${name}>` });
     builder.stack.push(element);
     builder.opened.set(name, (builder.opened.get(name) || 0) + 1);
     if (name === 'svg' || name === 'math') builder.foreign++;
-    if (token.unclosedRaw) addProblem(builder, token.a, 'error', `<${name}> is never closed - add </${name}>`);
+    if (token.unclosedRaw) addProblem(builder, { pos: token.a, end: token.b, kind: 'error', rule: 'never-closed', msg: `<${name}> is never closed - add </${name}>` });
 }
 
 /**
@@ -431,8 +498,8 @@ function readEndToken(builder, token, tokenIndex) {
 function checkStrayEndTag(builder, token) {
     const name = token.name;
     if (builder.late.has(name)) builder.late.delete(name);
-    else if (VOID.has(name)) addProblem(builder, token.a, 'warn', `</${name}> - <${name}> has no end tag`);
-    else if (!OPTIONAL.has(name) || name === 'p') addProblem(builder, token.a, 'error', `</${name}> without an opening <${name}>`);
+    else if (VOID.has(name)) addProblem(builder, { pos: token.a, end: token.b, kind: 'warn', rule: 'void-end', msg: `</${name}> - <${name}> has no end tag` });
+    else if (!OPTIONAL.has(name) || name === 'p') addProblem(builder, { pos: token.a, end: token.b, kind: 'error', rule: 'stray-end', msg: `</${name}> without an opening <${name}>` });
 }
 
 /**
@@ -446,12 +513,26 @@ function checkStrayEndTag(builder, token) {
 function checkUnclosedInside(builder, token, stackIndex) {
     const name = token.name;
     for (let j = builder.stack.length - 1; j > stackIndex; j--) {
-        const inner = builder.stack[j].name;
-        if (OPTIONAL.has(inner) || builder.foreign) continue;
-        if (name === 'body' || name === 'html') addProblem(builder, builder.stack[j].a, 'error', `<${inner}> is never closed - add </${inner}>`);
-        else addProblem(builder, token.a, 'error', `<${inner}> is not closed before </${name}> - add </${inner}> first`);
-        builder.late.add(inner);
+        const inner = builder.stack[j];
+        if (OPTIONAL.has(inner.name) || builder.foreign) continue;
+        if (name === 'body' || name === 'html') addNeverClosedProblem(builder, inner);
+        else addProblem(builder, { pos: token.a, end: token.b, kind: 'error', rule: 'misnested', msg: `<${inner.name}> is not closed before </${name}> - add </${inner.name}> first` });
+        builder.late.add(inner.name);
     }
+}
+
+/**
+ * Reports an element that is never closed, at its start tag (at "<name" when the tag runs over
+ * several lines). An element whose attribute quote is never closed is left out: that quote took
+ * its end tag, and the quote is reported.
+ * @param {TreeBuilder} builder - the tree state.
+ * @param {HtmlElement} element - the element.
+ * @returns {void}
+ */
+function addNeverClosedProblem(builder, element) {
+    if (element.tok.quoteOpen) return;
+    const isOneLine = !builder.source.slice(element.a, element.b).includes('\n');
+    addProblem(builder, { pos: element.a, end: isOneLine ? element.b : element.tok.nameEnd, kind: 'error', rule: 'never-closed', msg: `<${element.name}> is never closed - add </${element.name}>` });
 }
 
 /**
@@ -462,10 +543,10 @@ function checkUnclosedInside(builder, token, stackIndex) {
  */
 function closeTree(builder) {
     for (const element of builder.stack) {
-        if (!OPTIONAL.has(element.name) && !element.tok.unclosedRaw) addProblem(builder, element.a, 'error', `<${element.name}> is never closed - add </${element.name}>`);
+        if (!OPTIONAL.has(element.name) && !element.tok.unclosedRaw) addNeverClosedProblem(builder, element);
     }
     closeElements(builder, 0, builder.source.length);
-    if (builder.hasHtml && !builder.doctype) addProblem(builder, 0, 'warn', 'No <!DOCTYPE html> at the top - browsers show the page in an older mode (quirks mode)');
+    if (builder.hasHtml && !builder.doctype) addProblem(builder, { pos: 0, kind: 'warn', rule: 'doctype', msg: 'No <!DOCTYPE html> at the top - browsers show the page in an older mode (quirks mode)' });
 }
 
 /**

@@ -8,17 +8,17 @@
  * drawn again until it is left.
  */
 
-import { escapeHtml, findAttribute, getAttributeValue, getDecodedText } from './html-tokens.js?v=3';
-import { isRefTo, isOutsideRef } from './html.js?v=8';
+import { escapeHtml, findAttribute, getAttributeValue, getDecodedText } from './html-tokens.js?v=4';
+import { isRefTo, isOutsideRef } from './html.js?v=9';
 import { getExtension } from './assets.js?v=7';
 import { state, ui, NARROW_SCREEN, getElement, showToast } from './state.js?v=2';
-import { setCode, addTypingStep } from './history.js?v=10';
-import { getElementsByPlace } from './preview.js?v=10';
-import { findFileForRef } from './file-refs.js?v=7';
-import { showCodePosition } from './code-view.js?v=10';
-import { showPane } from './layout.js?v=10';
-import { createBlankPage } from './documents.js?v=10';
-import { findFirstElement, findMetaElement, setAttributeInCode, addToHead, removeElementFromCode, setTitleInCode, setMetaInCode } from './head-edit.js?v=3';
+import { setCode, addTypingStep } from './history.js?v=11';
+import { getElementsByPlace } from './preview.js?v=11';
+import { findFileForRef } from './file-refs.js?v=8';
+import { showCodePosition } from './code-view.js?v=11';
+import { showPane } from './layout.js?v=11';
+import { createBlankPage } from './documents.js?v=11';
+import { findFirstElement, findMetaElement, setAttributeInCode, addToHead, removeElementFromCode, setTitleInCode, setMetaInCode } from './head-edit.js?v=4';
 
 /** The languages offered for <html lang>: [code, label]. */
 const LANGUAGES = [['', 'Not set'], ['en', 'English (en)'], ['en-US', 'English, US (en-US)'], ['en-GB', 'English, UK (en-GB)'], ['de', 'German (de)'], ['de-CH', 'German, Switzerland (de-CH)'],
