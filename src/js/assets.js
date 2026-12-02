@@ -13,8 +13,8 @@ const DATABASE = 'htmleditor';
 const STORE = 'assets';
 const DATABASE_VERSION = 1;
 const DEFAULT_FILE_NAME = 'file';
-/** The media type of a file by its extension. */
-const TYPES = {
+/** The media type of a file by its extension; a page's load brings files of these types. */
+export const FILE_TYPES = {
     png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml',
     ico: 'image/x-icon', bmp: 'image/bmp', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json',
     txt: 'text/plain', csv: 'text/csv', xml: 'application/xml', html: 'text/html', htm: 'text/html', pdf: 'application/pdf',
@@ -164,16 +164,20 @@ export const assets = {
     },
 
     /**
-     * Adds or replaces several files of a document in one write. The set written is the one this
-     * page holds at the moment of writing, so writes that overlap keep each other's files. A
-     * command that returns the set as it is once the write is done, as the caller shows it.
+     * Adds or replaces several files of a document and removes files by name, in one write. The
+     * set written is the one this page holds at the moment of writing, so writes that overlap keep
+     * each other's files. A command that returns the set as it is once the write is done, as the
+     * caller shows it.
      * @param {string} id - the document's id.
      * @param {Object<string, string>} added - name -> data URI.
+     * @param {string[]} [removed] - the names to remove.
      * @returns {Promise<Object<string, string>>} all files of the document.
      */
-    async merge(id, added) {
+    async merge(id, added, removed = []) {
         await this.get(id);
-        await this.set(id, { ...this.getCached(id), ...added });
+        const merged = { ...this.getCached(id), ...added };
+        for (const name of removed) delete merged[name];
+        await this.set(id, merged);
         return this.getCached(id);
     },
 
@@ -228,7 +232,7 @@ export function getExtension(name) {
  * @returns {string} the media type, "" when the extension is not known.
  */
 export function getMediaType(name) {
-    return TYPES[getExtension(name)] || '';
+    return FILE_TYPES[getExtension(name)] || '';
 }
 
 /**
@@ -246,7 +250,7 @@ export function isPicture(name) {
  * @returns {boolean} true when it can be kept.
  */
 export function isKeepable(name) {
-    return !!TYPES[getExtension(name)] && !/^(html|htm)$/.test(getExtension(name));
+    return !!FILE_TYPES[getExtension(name)] && !/^(html|htm)$/.test(getExtension(name));
 }
 
 /**

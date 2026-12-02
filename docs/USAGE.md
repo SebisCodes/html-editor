@@ -43,8 +43,8 @@ your documents stay there unless you send them somewhere yourself.
 ## Side panel
 
 The side panel holds the document settings, Insert, Files and the Outline. The button at the top right of the work area opens it as a
-column right of the preview, which gets narrower, and closes it again; it is closed when the
-editor opens. On a phone it is the view **Edit**.
+column right of the preview, which gets narrower, and closes it again; the editor remembers whether it
+is open and shows it closed on the first visit. On a phone it is the view **Edit**.
 
 ## Templates with placeholders
 

@@ -9,19 +9,19 @@
  *   3. show it from the top, draw everything, and draw again once its files are read.
  */
 
-import { escapeText } from './html-tokens.js?v=4';
-import { store } from './files.js?v=11';
-import { assets } from './assets.js?v=7';
+import { escapeText } from './html-tokens.js?v=5';
+import { store } from './files.js?v=12';
+import { assets } from './assets.js?v=8';
 import { START, TEMPLATES } from './samples.js?v=3';
 import { openConfirmation } from './dialogs.js?v=5';
 import { state, ui, areas, DEFAULT_NAME, NARROW_SCREEN, getElement, getElements, showToast } from './state.js?v=2';
-import { setCode, addHistoryStep, updateHistoryButtons, undo, redo } from './history.js?v=11';
-import { renderPreview } from './preview.js?v=11';
-import { saveWaitingEdits } from './storage.js?v=11';
-import { showCodePosition } from './code-view.js?v=11';
-import { stopTextEdit } from './text-edit.js?v=11';
-import { renderInsertPanel } from './insert-panel.js?v=11';
-import { createFilesDialog } from './files-dialog.js?v=4';
+import { setCode, addHistoryStep, updateHistoryButtons, undo, redo } from './history.js?v=12';
+import { renderPreview } from './preview.js?v=12';
+import { saveWaitingEdits } from './storage.js?v=12';
+import { showCodePosition } from './code-view.js?v=12';
+import { stopTextEdit } from './text-edit.js?v=12';
+import { renderInsertPanel } from './insert-panel.js?v=12';
+import { createFilesDialog } from './files-dialog.js?v=5';
 
 const STORAGE_FULL = 'The browser storage is full - delete or download documents under "My documents" first';
 /** The undo history of each document opened in this page, by id. */

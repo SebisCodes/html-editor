@@ -9,7 +9,7 @@
  * paragraph and are left out.
  */
 
-import { escapeText } from './html-tokens.js?v=4';
+import { escapeText } from './html-tokens.js?v=5';
 import { state } from './state.js?v=2';
 
 /** Blocks a new paragraph splits. */

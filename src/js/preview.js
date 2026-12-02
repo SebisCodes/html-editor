@@ -15,20 +15,21 @@
  * the edit ends.
  */
 
-import { parse } from './html.js?v=9';
+import { parse } from './html.js?v=10';
 import { state, ui, getElements } from './state.js?v=2';
-import { getMissingRefs } from './file-refs.js?v=8';
+import { getMissingRefs } from './file-refs.js?v=9';
 import { checkTemplateSections, convertTemplateTagsToBraces } from './template-tags.js?v=2';
-import { TEMPLATE_SYNTAX, createViewDocument } from './preview-views.js?v=5';
-import { renderTemplateControls } from './template-panel.js?v=8';
-import { connectPreviewDocument } from './preview-events.js?v=11';
-import { renderProblems } from './problems.js?v=11';
-import { renderCode } from './code-view.js?v=11';
-import { renderFilesTab } from './files-tab.js?v=11';
-import { renderOutline } from './outline.js?v=11';
-import { renderSettingsPanel } from './settings-panel.js?v=11';
-import { checkEmbeddedCode, hasEmbeddedJavaScript } from './embedded-check.js?v=1';
+import { TEMPLATE_SYNTAX, createViewDocument } from './preview-views.js?v=6';
+import { renderTemplateControls } from './template-panel.js?v=9';
+import { connectPreviewDocument } from './preview-events.js?v=12';
+import { renderProblems } from './problems.js?v=12';
+import { renderCode } from './code-view.js?v=12';
+import { renderFilesTab } from './files-tab.js?v=12';
+import { renderOutline } from './outline.js?v=12';
+import { renderSettingsPanel } from './settings-panel.js?v=12';
+import { checkEmbeddedCode, hasEmbeddedJavaScript } from './embedded-check.js?v=2';
 import { getJavaScriptParser, loadJavaScriptParser } from './js-check.js?v=1';
+import { isPictureSelected } from './picture-remove.js?v=2';
 
 /** The frame's page, from the script's own place, so it also holds on the language pages (/de/ …). */
 export const PREVIEW_URL = new URL('../preview.html?v=1', import.meta.url).href;
@@ -233,24 +234,33 @@ export function getElementsByPlace() {
 
 /**
  * Frames the element at the code's cursor in the preview: the innermost element whose code
- * holds the cursor. Only while the code has the focus, unless always is set.
+ * holds the cursor. Only while the code has the focus, unless always is set; while a picture is
+ * selected its outline is the frame on the preview.
  * @param {object} [options] - how it is framed.
  * @param {boolean} [options.scroll] - true (the default) to scroll the element into sight.
  * @param {boolean} [options.always] - true to frame it also when the code has no focus.
  * @returns {void}
  */
 export function showCodeElement({ scroll = true, always = false } = {}) {
-    if (state.markedElement) state.markedElement.removeAttribute('data-htmleditor-mark');
-    state.markedElement = null;
+    hideCodeElement();
     const cursor = ui.ta.selectionStart;
     const list = state.sourceElements;
-    if (!list.length || !state.parsed || (document.activeElement !== ui.ta && !always)) return;
+    if (!list.length || !state.parsed || isPictureSelected() || (document.activeElement !== ui.ta && !always)) return;
     const index = findInnermostElement(list, cursor);
     if (index < 0) return;
     const element = list[index][1];
     element.setAttribute('data-htmleditor-mark', '');
     state.markedElement = element;
     if (scroll) element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+/**
+ * Removes the frame of the code's place from the preview.
+ * @returns {void}
+ */
+export function hideCodeElement() {
+    if (state.markedElement) state.markedElement.removeAttribute('data-htmleditor-mark');
+    state.markedElement = null;
 }
 
 /**

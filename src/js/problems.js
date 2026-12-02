@@ -4,12 +4,12 @@
  * can be selected to copy it without leaving the place.
  */
 
-import { escapeHtml } from './html-tokens.js?v=4';
+import { escapeHtml } from './html-tokens.js?v=5';
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
-import { showCodePosition } from './code-view.js?v=11';
+import { showCodePosition } from './code-view.js?v=12';
 import { formatProblemPlace, getProblemRange } from './problem-marks.js?v=1';
-import { showCodeElement } from './preview.js?v=11';
-import { showPane } from './layout.js?v=11';
+import { showCodeElement } from './preview.js?v=12';
+import { showPane } from './layout.js?v=12';
 
 /** The most problems listed. */
 const MAX_LISTED = 60;

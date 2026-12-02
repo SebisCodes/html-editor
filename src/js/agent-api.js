@@ -4,14 +4,14 @@
  * (each an undo step).
  */
 
-import { getAttributeValue, getDecodedText } from './html-tokens.js?v=4';
-import { store } from './files.js?v=11';
+import { getAttributeValue, getDecodedText } from './html-tokens.js?v=5';
+import { store } from './files.js?v=12';
 import { state, ui, areas } from './state.js?v=2';
-import { setCode } from './history.js?v=11';
-import { getElementsByPlace, showCodeElementNow } from './preview.js?v=11';
-import { getLineIndex, getLineStartPlace, showCodePosition } from './code-view.js?v=11';
-import { openDocument, openNewDocument, createBlankPage } from './documents.js?v=11';
-import { receiveDocument } from './incoming.js?v=11';
+import { setCode } from './history.js?v=12';
+import { getElementsByPlace, showCodeElementNow } from './preview.js?v=12';
+import { getLineIndex, getLineStartPlace, showCodePosition } from './code-view.js?v=12';
+import { openDocument, openNewDocument, createBlankPage } from './documents.js?v=12';
+import { receiveDocument } from './incoming.js?v=12';
 
 const AI_DOCUMENT_NAME = 'AI document';
 /** The longest text list_elements shows of an element. */

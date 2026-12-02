@@ -8,13 +8,13 @@
  * framed in the preview while the code has the focus.
  */
 
-import { highlight } from './html-highlight.js?v=4';
+import { highlight } from './html-highlight.js?v=5';
 import { buildHighlightWithTemplateTags, convertTemplateTagsToBraces } from './template-tags.js?v=2';
-import { escapeHtml } from './html-tokens.js?v=4';
+import { escapeHtml } from './html-tokens.js?v=5';
 import { state, ui, areas, NARROW_SCREEN, LINE_HEIGHT } from './state.js?v=2';
-import { updateHistoryButtons, addHistoryStep } from './history.js?v=11';
-import { startPreviewTimer, showCodeElement, RENDER_DELAY, TEMPLATE_SYNTAX } from './preview.js?v=11';
-import { startSaveTimer } from './storage.js?v=11';
+import { updateHistoryButtons, addHistoryStep } from './history.js?v=12';
+import { startPreviewTimer, showCodeElement, hideCodeElement, RENDER_DELAY, TEMPLATE_SYNTAX } from './preview.js?v=12';
+import { startSaveTimer } from './storage.js?v=12';
 import { buildMarksHtml } from './problem-marks.js?v=1';
 
 /** Code longer than this is shown without highlighting. */
@@ -182,8 +182,5 @@ export function startCodeView() {
     ui.ta.addEventListener('scroll', moveCodeLayers);
     ui.ta.addEventListener('click', () => showCodeElement());
     ui.ta.addEventListener('keyup', event => { if (/Arrow|Home|End|Page/.test(event.key)) showCodeElement(); });
-    ui.ta.addEventListener('blur', () => {
-        if (state.markedElement) state.markedElement.removeAttribute('data-htmleditor-mark');
-        state.markedElement = null;
-    });
+    ui.ta.addEventListener('blur', hideCodeElement);
 }

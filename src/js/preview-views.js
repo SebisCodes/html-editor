@@ -15,9 +15,9 @@
 import { state, areas } from './state.js?v=2';
 import { getTemplateSyntax, getTemplateNameByAddress } from './template-tags.js?v=2';
 import { buildViewTitle } from './template-controls.js?v=2';
-import { buildHtmlView, buildExampleSource } from './html-examples.js?v=3';
-import { createPreviewDocument, createExamplePreviewDocument } from './preview-document.js?v=8';
-import { getHeldPreviewCss } from './file-refs.js?v=8';
+import { buildHtmlView, buildExampleSource } from './html-examples.js?v=4';
+import { createPreviewDocument, createExamplePreviewDocument } from './preview-document.js?v=9';
+import { getHeldPreviewCss } from './file-refs.js?v=9';
 
 /** The template syntax of the placeholders the address asks for with ?template=, or null. */
 export const TEMPLATE_SYNTAX = getTemplateSyntax(getTemplateNameByAddress(location.search));

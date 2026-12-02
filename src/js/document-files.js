@@ -5,14 +5,14 @@
  * also when another document was opened meanwhile.
  */
 
-import { store } from './files.js?v=11';
-import { assets, getFreeName, readAsDataUrl, isPicture, isKeepable, getExtension } from './assets.js?v=7';
+import { store } from './files.js?v=12';
+import { assets, getFreeName, readAsDataUrl, isPicture, isKeepable, getExtension } from './assets.js?v=8';
 import { state, areas, showToast } from './state.js?v=2';
-import { setCode } from './history.js?v=11';
-import { renderPreview } from './preview.js?v=11';
-import { getFileUses } from './file-refs.js?v=8';
-import { addSnippet } from './code-insert.js?v=11';
-import { renderFilesTab } from './files-tab.js?v=11';
+import { setCode } from './history.js?v=12';
+import { renderPreview } from './preview.js?v=12';
+import { getFileUses } from './file-refs.js?v=9';
+import { addSnippet } from './code-insert.js?v=12';
+import { renderFilesTab } from './files-tab.js?v=12';
 
 /** The largest file a document keeps, in bytes. */
 const MAX_FILE_SIZE = 12 * 1024 * 1024;

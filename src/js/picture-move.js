@@ -16,14 +16,14 @@
  */
 
 import { state, ui, NARROW_SCREEN, showToast, getNumberInRange } from './state.js?v=2';
-import { setCode, addTypingStep } from './history.js?v=11';
-import { renderPreview, showCodeElementNow, isPreviewScheduled } from './preview.js?v=11';
-import { showCodePosition } from './code-view.js?v=11';
-import { findPictureCode, getDropPlace } from './picture-drop.js?v=11';
-import { getMovedCode, getRemovedCode } from './picture-code.js?v=11';
-import { showPane } from './layout.js?v=11';
-import { VIEWER } from './sync.js?v=26';
-import { startPictureRemover, connectPictureRemover } from './picture-remove.js?v=1';
+import { setCode, addTypingStep } from './history.js?v=12';
+import { renderPreview, showCodeElementNow, hideCodeElement, isPreviewScheduled } from './preview.js?v=12';
+import { showCodePosition } from './code-view.js?v=12';
+import { findPictureCode, getDropPlace } from './picture-drop.js?v=12';
+import { getMovedCode, getRemovedCode } from './picture-code.js?v=12';
+import { showPane } from './layout.js?v=12';
+import { VIEWER } from './sync.js?v=27';
+import { startPictureRemover, connectPictureRemover } from './picture-remove.js?v=2';
 
 /** Pixels a mouse moves before a press becomes a move. */
 const DRAG_MIN = 4;
@@ -307,7 +307,8 @@ function getPictureBox(picture) {
 }
 
 /**
- * Leads the code to a picture's place, with the focus kept on the preview.
+ * Leads the code to a picture's place, with the focus kept on the preview; the picture's outline
+ * is the one frame on the preview while it is selected.
  * @param {Element} picture - the picture.
  * @param {boolean} openCode - true to show the code on a narrow screen.
  * @returns {void}
@@ -315,7 +316,7 @@ function getPictureBox(picture) {
 function showPictureCode(picture, openCode) {
     if (openCode) showPane('code');
     showCodePosition(+picture.getAttribute('data-hp'), false);
-    showCodeElementNow();
+    hideCodeElement();
 }
 
 /**

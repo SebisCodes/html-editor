@@ -7,14 +7,14 @@
  * pasted picture becomes a file of the document.
  */
 
-import { isKeepable, readAsDataUrl } from './assets.js?v=7';
+import { isKeepable, readAsDataUrl } from './assets.js?v=8';
 import { state, ui, DEFAULT_NAME, getElement, showToast } from './state.js?v=2';
-import { setCode } from './history.js?v=11';
-import { renderPreview } from './preview.js?v=11';
-import { openNewDocument } from './documents.js?v=11';
-import { addFile } from './document-files.js?v=11';
-import { renderInsertPanel } from './insert-panel.js?v=11';
-import { TYPING_FIELDS } from './keyboard.js?v=11';
+import { setCode } from './history.js?v=12';
+import { renderPreview } from './preview.js?v=12';
+import { openNewDocument } from './documents.js?v=12';
+import { addFile } from './document-files.js?v=12';
+import { renderInsertPanel } from './insert-panel.js?v=12';
+import { TYPING_FIELDS } from './keyboard.js?v=12';
 import { readZipEntries, readEntryData } from './zip-read.js?v=2';
 
 const MEGABYTE = 1024 * 1024;

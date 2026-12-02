@@ -11,7 +11,7 @@
  *   3. check each piece by its kind; JavaScript only once acorn is loaded.
  */
 
-import { getAttributeValue, getDecodedRange } from './html-tokens.js?v=4';
+import { getAttributeValue, getDecodedRange } from './html-tokens.js?v=5';
 import { checkCss } from './css-check.js?v=1';
 import { checkJavaScript, checkJson } from './js-check.js?v=1';
 

@@ -8,9 +8,9 @@
  * in it stays read-only.
  */
 
-import { getDecodedRange } from './html-tokens.js?v=4';
+import { getDecodedRange } from './html-tokens.js?v=5';
 import { state } from './state.js?v=2';
-import { getExampleMap } from './preview-views.js?v=5';
+import { getExampleMap } from './preview-views.js?v=6';
 import { hasFillInRange } from './template-expansion.js?v=2';
 
 /** Elements whose text is not edited in place. */

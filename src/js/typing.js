@@ -9,12 +9,12 @@
  * quotes and brackets typed over a selection go around it.
  */
 
-import { parse } from './html.js?v=9';
-import { VOID } from './html-tokens.js?v=4';
+import { parse } from './html.js?v=10';
+import { VOID } from './html-tokens.js?v=5';
 import { state, ui } from './state.js?v=2';
-import { undo, redo } from './history.js?v=11';
-import { showCodeElementNow } from './preview.js?v=11';
-import { setCodeRange, addTagAroundSelection } from './code-insert.js?v=11';
+import { undo, redo } from './history.js?v=12';
+import { showCodeElementNow } from './preview.js?v=12';
+import { setCodeRange, addTagAroundSelection } from './code-insert.js?v=12';
 
 const INDENT = '  ';
 /** Characters that go around a selection, with their closing partner. */

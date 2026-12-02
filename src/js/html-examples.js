@@ -17,8 +17,8 @@
 
 import { getTemplateTags, hasTemplatePlaceholder } from './template-tags.js?v=2';
 import { expandTemplate, getCodeOffsetByViewOffset, hasFillInRange } from './template-expansion.js?v=2';
-import { parse } from './html.js?v=9';
-import { findAttribute } from './html-tokens.js?v=4';
+import { parse } from './html.js?v=10';
+import { findAttribute } from './html-tokens.js?v=5';
 
 /** The prefix of an attribute held back from the browser until the preview resolves it. */
 export const HELD_PREFIX = 'data-htmleditor-held-';
